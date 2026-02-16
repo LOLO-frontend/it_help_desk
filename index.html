@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';" />
+  <meta name="referrer" content="same-origin" />
+  <title>IT Help Desk Ticketing</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="appShell" class="app hidden">
+    <header class="card navbar">
+      <div class="brand-block">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>IT Help Desk Ticketing</h1>
+          <p class="sub">Ops Console</p>
+        </div>
+      </div>
+      <nav class="nav-actions" aria-label="Primary">
+        <button type="button" id="viewTicketsBtn" class="btn-light">Tickets</button>
+        <button type="button" id="viewAdminBtn" class="btn-light hidden">Admin</button>
+      </nav>
+      <div class="session-controls">
+        <span id="sessionInfo" class="session-pill"></span>
+        <button type="button" id="themeToggle" class="btn-light">Dark Mode</button>
+        <button type="button" id="logoutBtn" class="btn-light">Logout</button>
+      </div>
+    </header>
+
+    <section class="card hero">
+      <h2>Service Desk Workspace</h2>
+      <p class="sub">Create, triage, assign, and resolve support issues from a single dashboard.</p>
+    </section>
+
+    <section id="ticketPage">
+      <section class="card">
+        <h2>Overview</h2>
+        <div id="metrics" class="metrics"></div>
+        <div class="chart-grid">
+          <article class="chart-card">
+            <h3>Status Mix</h3>
+            <canvas id="statusChart" height="220" aria-label="Status chart"></canvas>
+          </article>
+          <article class="chart-card">
+            <h3>Priority Mix</h3>
+            <canvas id="priorityChart" height="220" aria-label="Priority chart"></canvas>
+          </article>
+          <article class="chart-card chart-wide">
+            <h3>Tickets Created (Last 7 Days)</h3>
+            <canvas id="trendChart" height="220" aria-label="Ticket trend chart"></canvas>
+          </article>
+        </div>
+        <div id="chartFilterInfo" class="chart-filter-info hidden">
+          <span id="chartFilterText"></span>
+          <button id="clearChartFilterBtn" type="button" class="btn-light">Clear Chart Filter</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Create Ticket</h2>
+        <form id="ticketForm">
+          <div class="row">
+            <label>
+              Requester
+              <input id="requester" type="text" required placeholder="Jane Doe" />
+            </label>
+            <label>
+              Department
+              <input id="department" type="text" required placeholder="Accounting" />
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              Category
+              <select id="category" required>
+                <option value="">Select category</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Software">Software</option>
+                <option value="Network">Network</option>
+                <option value="Access">Access</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <label>
+              Priority
+              <select id="priority" required>
+                <option value="">Select priority</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              Assign To
+              <input id="assignedTo" type="text" placeholder="Tech name (optional)" />
+            </label>
+            <label>
+              Due Date
+              <input id="dueAt" type="datetime-local" />
+            </label>
+          </div>
+          <label>
+            Issue Summary
+            <input id="title" type="text" required placeholder="Unable to connect to VPN" />
+          </label>
+          <label>
+            Description
+            <textarea id="description" required placeholder="What happened, and what have you tried?"></textarea>
+          </label>
+          <button type="submit">Create Ticket</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Tickets</h2>
+        <div class="ticket-toolbar">
+          <button id="exportCsvBtn" type="button">Export Filtered CSV</button>
+          <label>
+            Import CSV
+            <input id="importCsvInput" type="file" accept=".csv,text/csv" />
+          </label>
+          <label>
+            Sort By
+            <select id="sortBy">
+              <option value="created_desc">Created (Newest)</option>
+              <option value="created_asc">Created (Oldest)</option>
+              <option value="updated_desc">Updated (Newest)</option>
+              <option value="priority_desc">Priority (High to Low)</option>
+              <option value="due_asc">Due Date (Soonest)</option>
+            </select>
+          </label>
+          <label>
+            Page Size
+            <select id="pageSize">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+            </select>
+          </label>
+        </div>
+        <div class="filters">
+          <label>
+            Filter by Status
+            <select id="filterStatus">
+              <option value="All">All</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </label>
+          <label>
+            Filter by Priority
+            <select id="filterPriority">
+              <option value="All">All</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </label>
+          <label>
+            Search Tickets
+            <input id="searchTickets" type="search" placeholder="Issue, requester, dept, tech..." />
+          </label>
+        </div>
+        <div class="bulk-toolbar">
+          <label>
+            Bulk Status
+            <select id="bulkStatus">
+              <option value="">Select status</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </label>
+          <button id="applyBulkStatusBtn" type="button" class="btn-light">Apply Status</button>
+          <label>
+            Bulk Assign
+            <input id="bulkAssign" type="text" placeholder="Technician name" />
+          </label>
+          <button id="applyBulkAssignBtn" type="button" class="btn-light">Apply Assign</button>
+          <button id="bulkDeleteBtn" type="button" class="btn-light">Delete Selected</button>
+        </div>
+        <div id="ticketContainer"></div>
+        <div id="pagination" class="pagination"></div>
+      </section>
+
+      <aside id="ticketDetailPanel" class="ticket-detail-panel hidden" aria-label="Ticket details panel">
+        <div class="ticket-detail-header">
+          <h3>Ticket Details</h3>
+          <button id="closeTicketPanelBtn" type="button" class="btn-light">Close</button>
+        </div>
+        <div id="ticketDetailContent" class="ticket-detail-content">
+          <p class="empty">Select a ticket to view details.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="adminPage" class="hidden">
+      <section class="card">
+        <h2>Admin - User Management</h2>
+        <p class="sub">Create users and assign roles for RBAC.</p>
+        <form id="createUserForm">
+          <div class="row">
+            <label>
+              Username
+              <input id="newUsername" type="text" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" />
+            </label>
+            <label>
+              Password
+              <input id="newPassword" type="password" required minlength="10" />
+            </label>
+            <label>
+              Role
+              <select id="newRole" required>
+                <option value="requester">requester</option>
+                <option value="technician">technician</option>
+                <option value="admin">admin</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit">Create User</button>
+          <p id="userError" class="error-msg hidden">Unable to create user.</p>
+        </form>
+      </section>
+      <section class="card">
+        <h2>Users</h2>
+        <div id="userTableContainer"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="editModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <h2 id="editModalTitle">Edit Ticket</h2>
+      <form id="editForm">
+        <input id="editId" type="hidden" />
+        <label>
+          Requester
+          <input id="editRequester" type="text" required />
+        </label>
+        <label>
+          Department
+          <input id="editDepartment" type="text" required />
+        </label>
+        <label>
+          Category
+          <select id="editCategory" required>
+            <option value="Hardware">Hardware</option>
+            <option value="Software">Software</option>
+            <option value="Network">Network</option>
+            <option value="Access">Access</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label>
+          Priority
+          <select id="editPriority" required>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </label>
+        <label>
+          Status
+          <select id="editStatus" required>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </label>
+        <label>
+          Assigned To
+          <input id="editAssignedTo" type="text" />
+        </label>
+        <label>
+          Due Date
+          <input id="editDueAt" type="datetime-local" />
+        </label>
+        <label>
+          Issue Summary
+          <input id="editTitle" type="text" required />
+        </label>
+        <label>
+          Description
+          <textarea id="editDescription" required></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-light" id="cancelEditBtn">Cancel</button>
+          <button type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/app/main.js"></script>
+</body>
+</html>
+

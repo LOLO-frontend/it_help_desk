@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';" />
+  <meta name="referrer" content="same-origin" />
+  <title>IT Help Desk - Login</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app auth-nav-wrap">
+    <section class="card navbar auth-nav">
+      <div class="brand-block">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>IT Help Desk</h1>
+          <p class="sub">Secure Access</p>
+        </div>
+      </div>
+      <nav class="nav-actions">
+        <button type="button" id="themeToggle" class="btn-light">Dark Mode</button>
+        <a href="signup.html" class="btn-light nav-link">Sign Up</a>
+      </nav>
+    </section>
+  </header>
+  <main class="app auth-layout">
+    <section class="card auth-card">
+      <h1>IT Help Desk Ticketing</h1>
+      <p class="sub">Sign in to continue.</p>
+      <form id="loginForm">
+        <label>
+          Username
+          <input id="loginUsername" type="text" required autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" />
+        </label>
+        <label>
+          Password
+          <input id="loginPassword" type="password" required autocomplete="current-password" />
+        </label>
+        <button type="submit">Login</button>
+        <p class="sub">Demo users: admin/Admin!23456, tech/Tech!23456, user/User!23456</p>
+        <p id="authError" class="error-msg hidden">Invalid username or password.</p>
+      </form>
+      <p class="sub">Need an account? <a href="signup.html">Sign up</a></p>
+    </section>
+  </main>
+  <script type="module" src="js/auth/main.js"></script>
+</body>
+</html>
